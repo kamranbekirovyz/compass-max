@@ -1,5 +1,5 @@
 import '../models/compass_config.dart';
-import '../models/compass_issue.dart';
+import '../models/compass_condition.dart';
 
 /// Decides whether something magnetic is sitting next to the device.
 ///
@@ -36,7 +36,8 @@ class InterferenceDetector {
       return CompassInterference.none;
     }
 
-    final (double severeLow, double severeHigh) = thresholds.severeAbsoluteRange;
+    final (double severeLow, double severeHigh) =
+        thresholds.severeAbsoluteRange;
 
     if (fieldStrength < severeLow || fieldStrength > severeHigh) {
       return CompassInterference.severe;

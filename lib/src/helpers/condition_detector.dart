@@ -1,49 +1,49 @@
 import '../models/compass_config.dart';
-import '../models/compass_issue.dart';
+import '../models/compass_condition.dart';
 import '../models/compass_source.dart';
 
-/// Decides which issues are true for a single sample, before debouncing.
-class IssueDetector {
-  const IssueDetector({
+/// Decides which conditions are true for a single sample, before debouncing.
+class ConditionDetector {
+  const ConditionDetector({
     this.thresholds = const CompassThresholds(),
   });
 
   final CompassThresholds thresholds;
 
-  Set<CompassIssue> detect({
+  Set<CompassCondition> detect({
     required CompassInterference interference,
     required CompassSensorAccuracy sensorAccuracy,
     required double? accuracyDegrees,
     required double pitch,
     required double? speedMetersPerSecond,
   }) {
-    final Set<CompassIssue> issues = <CompassIssue>{};
+    final Set<CompassCondition> conditions = <CompassCondition>{};
 
     if (pitch.abs() > thresholds.tiltDegreesAbove) {
-      issues.add(CompassIssue.phoneNotFlat);
+      conditions.add(CompassCondition.phoneNotFlat);
     }
 
     if (speedMetersPerSecond != null &&
         speedMetersPerSecond >= thresholds.movingFastSpeedMetersPerSecond) {
-      issues.add(CompassIssue.movingFast);
+      conditions.add(CompassCondition.movingFast);
     }
 
     if (interference == CompassInterference.severe) {
-      issues.add(CompassIssue.magneticInterference);
+      conditions.add(CompassCondition.magneticInterference);
 
       // Calibrating inside a polluted field makes the stored estimate worse,
       // so the user is never asked to do it until they have moved away.
-      return issues;
+      return conditions;
     }
 
     if (_needsCalibration(
       sensorAccuracy: sensorAccuracy,
       accuracyDegrees: accuracyDegrees,
     )) {
-      issues.add(CompassIssue.needsCalibration);
+      conditions.add(CompassCondition.needsCalibration);
     }
 
-    return issues;
+    return conditions;
   }
 
   /// Only the platform's own report counts here.

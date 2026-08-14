@@ -3,8 +3,8 @@
 /// An empty list means there is nothing to report. What each entry means for
 /// your UI is your call: a navigation app keeps drawing the heading inside a
 /// car, a Qibla app dims it. The list is sorted by how much each one distorts
-/// the heading, so `issues.first` is the one worth a sentence.
-enum CompassIssue {
+/// the heading, so `conditions.first` is the one worth a sentence.
+enum CompassCondition {
   /// The magnetic field here does not match what the Earth's field should be,
   /// so the heading is wrong rather than merely imprecise.
   magneticInterference,
@@ -22,7 +22,7 @@ enum CompassIssue {
   phoneNotFlat,
 }
 
-/// The raw field verdict. Lives in diagnostics; the UI reads [CompassIssue].
+/// The raw field verdict. Lives in diagnostics; the UI reads [CompassCondition].
 enum CompassInterference {
   none,
   mild,

@@ -55,8 +55,8 @@ void main() {
 
     final CompassEvent event = pipeline.process(reading(accuracy: 5));
 
-    expect(event.issues, isEmpty);
-    expect(event.topIssue, isNull);
+    expect(event.conditions, isEmpty);
+    expect(event.topCondition, isNull);
     expect(event.diagnostics.confidence, greaterThan(90));
   });
 
@@ -69,14 +69,14 @@ void main() {
       reading(fieldStrength: 140, at: const Duration(milliseconds: 500)),
     );
 
-    expect(early.issues, isEmpty);
+    expect(early.conditions, isEmpty);
     expect(early.diagnostics.interference, CompassInterference.severe);
 
     final CompassEvent late = pipeline.process(
       reading(fieldStrength: 140, at: const Duration(milliseconds: 2000)),
     );
 
-    expect(late.issues, contains(CompassIssue.magneticInterference));
+    expect(late.conditions, contains(CompassCondition.magneticInterference));
   });
 
   test('speed is reported next to the interference, not instead of it', () {
@@ -89,9 +89,9 @@ void main() {
       speedMetersPerSecond: 25,
     );
 
-    expect(event.issues, <CompassIssue>[
-      CompassIssue.magneticInterference,
-      CompassIssue.movingFast,
+    expect(event.conditions, <CompassCondition>[
+      CompassCondition.magneticInterference,
+      CompassCondition.movingFast,
     ]);
   });
 
@@ -105,7 +105,7 @@ void main() {
       speedMetersPerSecond: 25,
     );
 
-    expect(event.issues, <CompassIssue>[CompassIssue.movingFast]);
+    expect(event.conditions, <CompassCondition>[CompassCondition.movingFast]);
   });
 
   test('calibration is never asked for while the field is polluted', () {
@@ -131,8 +131,9 @@ void main() {
       ),
     );
 
-    expect(event.issues, contains(CompassIssue.magneticInterference));
-    expect(event.issues, isNot(contains(CompassIssue.needsCalibration)));
+    expect(event.conditions, contains(CompassCondition.magneticInterference));
+    expect(
+        event.conditions, isNot(contains(CompassCondition.needsCalibration)));
   });
 
   test('an uncalibrated sensor asks for calibration', () {
@@ -150,7 +151,7 @@ void main() {
       ),
     );
 
-    expect(event.issues, contains(CompassIssue.needsCalibration));
+    expect(event.conditions, contains(CompassCondition.needsCalibration));
   });
 
   test('medium accuracy counts as calibrated', () {
@@ -168,7 +169,7 @@ void main() {
       ),
     );
 
-    expect(event.issues, isEmpty);
+    expect(event.conditions, isEmpty);
   });
 
   test('smooths across north without swinging the long way', () {
@@ -200,14 +201,14 @@ void main() {
       ),
     );
 
-    expect(event.issues, <CompassIssue>[
-      CompassIssue.magneticInterference,
-      CompassIssue.phoneNotFlat,
+    expect(event.conditions, <CompassCondition>[
+      CompassCondition.magneticInterference,
+      CompassCondition.phoneNotFlat,
     ]);
-    expect(event.topIssue, CompassIssue.magneticInterference);
+    expect(event.topCondition, CompassCondition.magneticInterference);
   });
 
-  test('every true issue is reported, whatever else is true', () {
+  test('every true condition is reported, whatever else is true', () {
     final CompassPipeline pipeline = CompassPipeline();
 
     pipeline.process(
@@ -224,14 +225,14 @@ void main() {
       speedMetersPerSecond: 25,
     );
 
-    expect(event.issues, <CompassIssue>[
-      CompassIssue.magneticInterference,
-      CompassIssue.movingFast,
-      CompassIssue.phoneNotFlat,
+    expect(event.conditions, <CompassCondition>[
+      CompassCondition.magneticInterference,
+      CompassCondition.movingFast,
+      CompassCondition.phoneNotFlat,
     ]);
   });
 
-  test('reset clears both the filter and the issues', () {
+  test('reset clears both the filter and the conditions', () {
     final CompassPipeline pipeline = CompassPipeline();
 
     pipeline.process(reading(fieldStrength: 140));
@@ -244,7 +245,7 @@ void main() {
       reading(magneticHeading: 200, trueHeading: 200),
     );
 
-    expect(event.issues, isEmpty);
+    expect(event.conditions, isEmpty);
     expect(event.heading, closeTo(200, 0.001));
   });
 

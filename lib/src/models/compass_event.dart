@@ -1,5 +1,5 @@
 import 'compass_diagnostics.dart';
-import 'compass_issue.dart';
+import 'compass_condition.dart';
 
 /// One compass reading.
 ///
@@ -12,7 +12,7 @@ import 'compass_issue.dart';
 class CompassEvent {
   const CompassEvent({
     required this.heading,
-    required this.issues,
+    required this.conditions,
     required this.diagnostics,
   });
 
@@ -24,19 +24,19 @@ class CompassEvent {
 
   /// What the compass noticed, most distorting first. Empty means there is
   /// nothing to report.
-  final List<CompassIssue> issues;
+  final List<CompassCondition> conditions;
 
   final CompassDiagnostics diagnostics;
 
-  /// The one issue worth a sentence of UI, or null when there is nothing to
+  /// The one condition worth a sentence of UI, or null when there is nothing to
   /// say.
-  CompassIssue? get topIssue {
-    return issues.isEmpty ? null : issues.first;
+  CompassCondition? get topCondition {
+    return conditions.isEmpty ? null : conditions.first;
   }
 
   @override
   String toString() {
     return 'CompassEvent(heading: ${heading.toStringAsFixed(1)}, '
-        'issues: $issues)';
+        'conditions: $conditions)';
   }
 }

@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -96,7 +96,6 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
 /// How much the platform trusts its own magnetometer calibration.
 ///
 /// Mirrors Android's `SENSOR_STATUS_ACCURACY_*` constants. iOS has no direct
@@ -115,12 +114,16 @@ enum RawSensorAccuracy {
 enum RawCompassSource {
   /// Android 13+ `TYPE_HEADING`, already referenced to true north.
   heading,
+
   /// Android `TYPE_ROTATION_VECTOR`, gyroscope fused, the best case.
   rotationVector,
+
   /// Android `TYPE_GEOMAGNETIC_ROTATION_VECTOR`, which needs no gyroscope.
   geomagneticRotationVector,
+
   /// Android accelerometer + magnetometer fused by hand, last resort.
   accelerometerMagnetometer,
+
   /// iOS `CLLocationManager` heading updates.
   coreLocation,
   unknown,
@@ -187,7 +190,8 @@ class RawCompassReading {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static RawCompassReading decode(Object result) {
     result as List<Object?>;
@@ -214,7 +218,17 @@ class RawCompassReading {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(magneticHeading, other.magneticHeading) && _deepEquals(trueHeading, other.trueHeading) && _deepEquals(headingAccuracyDegrees, other.headingAccuracyDegrees) && _deepEquals(pitchDegrees, other.pitchDegrees) && _deepEquals(rollDegrees, other.rollDegrees) && _deepEquals(fieldStrengthMicroTesla, other.fieldStrengthMicroTesla) && _deepEquals(expectedFieldStrengthMicroTesla, other.expectedFieldStrengthMicroTesla) && _deepEquals(sensorAccuracy, other.sensorAccuracy) && _deepEquals(source, other.source) && _deepEquals(timestampMillis, other.timestampMillis);
+    return _deepEquals(magneticHeading, other.magneticHeading) &&
+        _deepEquals(trueHeading, other.trueHeading) &&
+        _deepEquals(headingAccuracyDegrees, other.headingAccuracyDegrees) &&
+        _deepEquals(pitchDegrees, other.pitchDegrees) &&
+        _deepEquals(rollDegrees, other.rollDegrees) &&
+        _deepEquals(fieldStrengthMicroTesla, other.fieldStrengthMicroTesla) &&
+        _deepEquals(expectedFieldStrengthMicroTesla,
+            other.expectedFieldStrengthMicroTesla) &&
+        _deepEquals(sensorAccuracy, other.sensorAccuracy) &&
+        _deepEquals(source, other.source) &&
+        _deepEquals(timestampMillis, other.timestampMillis);
   }
 
   @override
@@ -258,7 +272,8 @@ class RawCompassCapabilities {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static RawCompassCapabilities decode(Object result) {
     result as List<Object?>;
@@ -280,7 +295,11 @@ class RawCompassCapabilities {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(hasCompass, other.hasCompass) && _deepEquals(hasGyroscope, other.hasGyroscope) && _deepEquals(hasMagnetometer, other.hasMagnetometer) && _deepEquals(reportsHeadingAccuracy, other.reportsHeadingAccuracy) && _deepEquals(bestAvailableSource, other.bestAvailableSource);
+    return _deepEquals(hasCompass, other.hasCompass) &&
+        _deepEquals(hasGyroscope, other.hasGyroscope) &&
+        _deepEquals(hasMagnetometer, other.hasMagnetometer) &&
+        _deepEquals(reportsHeadingAccuracy, other.reportsHeadingAccuracy) &&
+        _deepEquals(bestAvailableSource, other.bestAvailableSource);
   }
 
   @override
@@ -316,7 +335,8 @@ class RawLocation {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static RawLocation decode(Object result) {
     result as List<Object?>;
@@ -336,7 +356,9 @@ class RawLocation {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(latitude, other.latitude) && _deepEquals(longitude, other.longitude) && _deepEquals(altitudeMeters, other.altitudeMeters);
+    return _deepEquals(latitude, other.latitude) &&
+        _deepEquals(longitude, other.longitude) &&
+        _deepEquals(altitudeMeters, other.altitudeMeters);
   }
 
   @override
@@ -349,7 +371,6 @@ class RawLocation {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -357,19 +378,19 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is RawSensorAccuracy) {
+    } else if (value is RawSensorAccuracy) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    }    else if (value is RawCompassSource) {
+    } else if (value is RawCompassSource) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    }    else if (value is RawCompassReading) {
+    } else if (value is RawCompassReading) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
-    }    else if (value is RawCompassCapabilities) {
+    } else if (value is RawCompassCapabilities) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
-    }    else if (value is RawLocation) {
+    } else if (value is RawLocation) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
     } else {
@@ -398,15 +419,18 @@ class _PigeonCodec extends StandardMessageCodec {
   }
 }
 
-const StandardMethodCodec pigeonMethodCodec = StandardMethodCodec(_PigeonCodec());
+const StandardMethodCodec pigeonMethodCodec =
+    StandardMethodCodec(_PigeonCodec());
 
 class CompassMaxHostApi {
   /// Constructor for [CompassMaxHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  CompassMaxHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+  CompassMaxHostApi(
+      {BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
       : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+        pigeonVar_messageChannelSuffix =
+            messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -414,7 +438,8 @@ class CompassMaxHostApi {
   final String pigeonVar_messageChannelSuffix;
 
   Future<RawCompassCapabilities> capabilities() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.compass_max.CompassMaxHostApi.capabilities$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.compass_max.CompassMaxHostApi.capabilities$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -424,32 +449,32 @@ class CompassMaxHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as RawCompassCapabilities;
   }
 
   /// Passing null drops back to magnetic north and disables the expected
   /// field strength check.
   Future<void> setLocation(RawLocation? location) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.compass_max.CompassMaxHostApi.setLocation$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.compass_max.CompassMaxHostApi.setLocation$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[location]);
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[location]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 }
 
@@ -459,14 +484,14 @@ class CompassMaxHostApi {
 /// not be called multiple times for the same `instanceName`. To deliver
 /// events to multiple listeners, call this method once and listen to the
 /// returned broadcast stream multiple times instead.
-Stream<RawCompassReading> streamReadings( {String instanceName = ''}) {
+Stream<RawCompassReading> streamReadings({String instanceName = ''}) {
   if (instanceName.isNotEmpty) {
     instanceName = '.$instanceName';
   }
-  final EventChannel streamReadingsChannel =
-      EventChannel('dev.flutter.pigeon.compass_max.CompassMaxEventApi.streamReadings$instanceName', pigeonMethodCodec);
+  final EventChannel streamReadingsChannel = EventChannel(
+      'dev.flutter.pigeon.compass_max.CompassMaxEventApi.streamReadings$instanceName',
+      pigeonMethodCodec);
   return streamReadingsChannel.receiveBroadcastStream().map((dynamic event) {
     return event as RawCompassReading;
   });
 }
-    

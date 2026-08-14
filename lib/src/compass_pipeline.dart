@@ -1,13 +1,13 @@
 import 'helpers/confidence_calculator.dart';
 import 'helpers/heading_filter.dart';
 import 'helpers/interference_detector.dart';
-import 'helpers/issue_debouncer.dart';
-import 'helpers/issue_detector.dart';
+import 'helpers/condition_debouncer.dart';
+import 'helpers/condition_detector.dart';
 import 'messages.g.dart';
 import 'models/compass_config.dart';
 import 'models/compass_diagnostics.dart';
 import 'models/compass_event.dart';
-import 'models/compass_issue.dart';
+import 'models/compass_condition.dart';
 import 'models/compass_source.dart';
 
 /// Turns raw platform facts into a [CompassEvent].
@@ -22,8 +22,8 @@ class CompassPipeline {
   })  : _filter = HeadingFilter(smoothing: smoothing),
         _magneticFilter = HeadingFilter(smoothing: smoothing),
         _interference = InterferenceDetector(thresholds: thresholds),
-        _issues = IssueDetector(thresholds: thresholds),
-        _debouncer = IssueDebouncer(thresholds: thresholds);
+        _detector = ConditionDetector(thresholds: thresholds),
+        _debouncer = ConditionDebouncer(thresholds: thresholds);
 
   final CompassThresholds thresholds;
 
@@ -31,8 +31,8 @@ class CompassPipeline {
   final HeadingFilter _magneticFilter;
   final HeadingStability _stability = HeadingStability();
   final InterferenceDetector _interference;
-  final IssueDetector _issues;
-  final IssueDebouncer _debouncer;
+  final ConditionDetector _detector;
+  final ConditionDebouncer _debouncer;
   final ConfidenceCalculator _confidence = const ConfidenceCalculator();
 
   CompassEvent process(
@@ -66,8 +66,8 @@ class CompassPipeline {
     final DateTime timestamp =
         DateTime.fromMillisecondsSinceEpoch(reading.timestampMillis);
 
-    final List<CompassIssue> issues = _debouncer.update(
-      candidates: _issues.detect(
+    final List<CompassCondition> conditions = _debouncer.update(
+      candidates: _detector.detect(
         interference: interference,
         sensorAccuracy: sensorAccuracy,
         accuracyDegrees: reading.headingAccuracyDegrees,
@@ -79,7 +79,7 @@ class CompassPipeline {
 
     return CompassEvent(
       heading: heading,
-      issues: issues,
+      conditions: conditions,
       diagnostics: CompassDiagnostics(
         magneticHeading: magneticHeading,
         isTrueNorth: isTrueNorth,

@@ -1,5 +1,5 @@
 import '../models/compass_source.dart';
-import '../models/compass_issue.dart';
+import '../models/compass_condition.dart';
 
 /// Turns four separate signals into one `0..100` number.
 ///

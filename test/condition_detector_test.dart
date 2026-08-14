@@ -2,9 +2,9 @@ import 'package:compass_max/compass_max.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const IssueDetector detector = IssueDetector();
+  const ConditionDetector detector = ConditionDetector();
 
-  Set<CompassIssue> detect({
+  Set<CompassCondition> detect({
     CompassInterference interference = CompassInterference.none,
     CompassSensorAccuracy sensorAccuracy = CompassSensorAccuracy.high,
     double? accuracyDegrees = 8,
@@ -20,7 +20,7 @@ void main() {
     );
   }
 
-  test('a healthy reading has no issues', () {
+  test('a healthy reading has no conditions', () {
     expect(detect(), isEmpty);
   });
 
@@ -28,14 +28,14 @@ void main() {
     test('is asked for on a low sensor level', () {
       expect(
         detect(sensorAccuracy: CompassSensorAccuracy.low),
-        contains(CompassIssue.needsCalibration),
+        contains(CompassCondition.needsCalibration),
       );
     });
 
     test('is asked for on an unreliable sensor level', () {
       expect(
         detect(sensorAccuracy: CompassSensorAccuracy.unreliable),
-        contains(CompassIssue.needsCalibration),
+        contains(CompassCondition.needsCalibration),
       );
     });
 
@@ -49,7 +49,7 @@ void main() {
     test('is asked for on a wide reported error', () {
       expect(
         detect(accuracyDegrees: 30),
-        contains(CompassIssue.needsCalibration),
+        contains(CompassCondition.needsCalibration),
       );
     });
 
@@ -65,13 +65,13 @@ void main() {
 
     test('is suppressed while the field is polluted', () {
       // Calibrating inside a bad field stores a worse estimate than before.
-      final Set<CompassIssue> issues = detect(
+      final Set<CompassCondition> conditions = detect(
         interference: CompassInterference.severe,
         sensorAccuracy: CompassSensorAccuracy.unreliable,
       );
 
-      expect(issues, contains(CompassIssue.magneticInterference));
-      expect(issues, isNot(contains(CompassIssue.needsCalibration)));
+      expect(conditions, contains(CompassCondition.magneticInterference));
+      expect(conditions, isNot(contains(CompassCondition.needsCalibration)));
     });
   });
 
@@ -79,18 +79,19 @@ void main() {
     test('standing still reports the fixable case', () {
       expect(
         detect(interference: CompassInterference.severe),
-        contains(CompassIssue.magneticInterference),
+        contains(CompassCondition.magneticInterference),
       );
     });
 
-    test('mild interference is not an issue on its own', () {
+    test('mild interference is not an condition on its own', () {
       expect(detect(interference: CompassInterference.mild), isEmpty);
     });
   });
 
   group('speed', () {
     test('is reported on its own, without any interference', () {
-      expect(detect(speed: 20), <CompassIssue>{CompassIssue.movingFast});
+      expect(
+          detect(speed: 20), <CompassCondition>{CompassCondition.movingFast});
     });
 
     test('is not reported at walking pace', () {
@@ -100,9 +101,9 @@ void main() {
     test('is reported alongside interference', () {
       expect(
         detect(interference: CompassInterference.severe, speed: 20),
-        <CompassIssue>{
-          CompassIssue.magneticInterference,
-          CompassIssue.movingFast,
+        <CompassCondition>{
+          CompassCondition.magneticInterference,
+          CompassCondition.movingFast,
         },
       );
     });
@@ -114,7 +115,7 @@ void main() {
 
   group('tilt', () {
     test('is reported past the threshold', () {
-      expect(detect(pitch: 40), contains(CompassIssue.phoneNotFlat));
+      expect(detect(pitch: 40), contains(CompassCondition.phoneNotFlat));
     });
 
     test('is not reported for a phone lying flat', () {
@@ -124,9 +125,9 @@ void main() {
     test('is reported alongside interference', () {
       expect(
         detect(pitch: 40, interference: CompassInterference.severe),
-        <CompassIssue>{
-          CompassIssue.phoneNotFlat,
-          CompassIssue.magneticInterference,
+        <CompassCondition>{
+          CompassCondition.phoneNotFlat,
+          CompassCondition.magneticInterference,
         },
       );
     });

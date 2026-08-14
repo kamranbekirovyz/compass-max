@@ -65,11 +65,11 @@ class CompassThresholds {
   /// Roughly 15 km/h. Above this the user is travelling, not walking.
   final double movingFastSpeedMetersPerSecond;
 
-  /// How long an issue must hold before it is shown. Stops a single spike
+  /// How long a condition must hold before it is shown. Stops a single spike
   /// from flashing a warning at the user.
   final Duration appearAfter;
 
-  /// How long an issue must be gone before it stops being shown.
+  /// How long a condition must be gone before it stops being shown.
   final Duration clearAfter;
 
   /// Reported heading error above this asks for calibration.

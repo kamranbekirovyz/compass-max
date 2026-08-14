@@ -17,7 +17,7 @@ import 'models/compass_event.dart';
 ///
 /// CompassMax.events.listen((CompassEvent event) {
 ///   dial.rotateTo(event.heading);
-///   strip.show(event.topIssue);
+///   strip.show(event.topCondition);
 /// });
 /// ```
 class CompassMax {
@@ -38,22 +38,20 @@ class CompassMax {
   static Stream<CompassEvent> get events {
     _warnIfLocationMissing();
 
-    return _events ??= streamReadings()
-        .map(
-          (RawCompassReading reading) {
-            return _pipeline.process(
-              reading,
-              speedMetersPerSecond: _speedMetersPerSecond,
-            );
-          },
-        )
-        .asBroadcastStream(
-          onCancel: (StreamSubscription<CompassEvent> subscription) {
-            subscription.cancel();
-            _events = null;
-            _pipeline.reset();
-          },
+    return _events ??= streamReadings().map(
+      (RawCompassReading reading) {
+        return _pipeline.process(
+          reading,
+          speedMetersPerSecond: _speedMetersPerSecond,
         );
+      },
+    ).asBroadcastStream(
+      onCancel: (StreamSubscription<CompassEvent> subscription) {
+        subscription.cancel();
+        _events = null;
+        _pipeline.reset();
+      },
+    );
   }
 
   /// Sets the tuning that applies to every later reading.
@@ -80,7 +78,7 @@ class CompassMax {
   ///
   /// The plugin deliberately does not ask for location itself, so pass the
   /// speed you already have from your location provider. Null disables the
-  /// check, which only means [CompassIssue.movingFast] is never reported.
+  /// check, which only means [CompassCondition.movingFast] is never reported.
   static void updateSpeed(double? metersPerSecond) {
     _speedMetersPerSecond = metersPerSecond;
   }

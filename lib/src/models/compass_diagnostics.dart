@@ -1,7 +1,7 @@
-import 'compass_issue.dart';
+import 'compass_condition.dart';
 import 'compass_source.dart';
 
-/// Everything behind the heading and the issue list.
+/// Everything behind the heading and the condition list.
 ///
 /// Nothing here belongs in a user facing screen. It is for your debug page and
 /// for the crash report a user attaches when they say the direction is wrong.

@@ -115,7 +115,8 @@ class _CompassPageState extends State<CompassPage> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: <Widget>[
-        if (event.topIssue != null) _IssueStrip(issue: event.topIssue!),
+        if (event.topCondition != null)
+          _ConditionStrip(condition: event.topCondition!),
         const SizedBox(height: 24),
         _Dial(event: event),
         const SizedBox(height: 24),
@@ -125,32 +126,32 @@ class _CompassPageState extends State<CompassPage> {
   }
 }
 
-/// Which issues this app treats as reason to distrust the needle. The plugin
+/// Which conditions this app treats as reason to distrust the needle. The plugin
 /// only reports what it noticed; deciding is the app's job.
-bool _dims(CompassIssue issue) {
-  return issue == CompassIssue.magneticInterference;
+bool _dims(CompassCondition condition) {
+  return condition == CompassCondition.magneticInterference;
 }
 
-class _IssueStrip extends StatelessWidget {
-  const _IssueStrip({
-    required this.issue,
+class _ConditionStrip extends StatelessWidget {
+  const _ConditionStrip({
+    required this.condition,
   });
 
-  final CompassIssue issue;
+  final CompassCondition condition;
 
   @override
   Widget build(BuildContext context) {
-    final String message = switch (issue) {
-      CompassIssue.magneticInterference =>
+    final String message = switch (condition) {
+      CompassCondition.magneticInterference =>
         'Something magnetic is nearby. Move away from metal.',
-      CompassIssue.movingFast =>
+      CompassCondition.movingFast =>
         "You're travelling. Vehicles bend the magnetic field.",
-      CompassIssue.needsCalibration =>
+      CompassCondition.needsCalibration =>
         'Compass may be off. Move your phone in a figure 8.',
-      CompassIssue.phoneNotFlat => 'Hold your phone flat.',
+      CompassCondition.phoneNotFlat => 'Hold your phone flat.',
     };
 
-    final Color color = _dims(issue) ? Colors.red : Colors.amber;
+    final Color color = _dims(condition) ? Colors.red : Colors.amber;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -173,9 +174,9 @@ class _Dial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = switch (event.topIssue) {
+    final Color color = switch (event.topCondition) {
       null => Colors.green,
-      final CompassIssue issue when _dims(issue) => Colors.red,
+      final CompassCondition condition when _dims(condition) => Colors.red,
       _ => Colors.amber,
     };
 
@@ -190,7 +191,7 @@ class _Dial extends StatelessWidget {
         child: Transform.rotate(
           angle: -event.heading * pi / 180,
           child: Opacity(
-            opacity: event.issues.any(_dims) ? 0.3 : 1,
+            opacity: event.conditions.any(_dims) ? 0.3 : 1,
             child: const Icon(Icons.navigation, size: 96),
           ),
         ),
@@ -214,7 +215,10 @@ class _Readout extends StatelessWidget {
 
     final List<(String, String)> rows = <(String, String)>[
       ('Heading', '${event.heading.toStringAsFixed(1)}°'),
-      ('Issues', event.issues.isEmpty ? 'none' : event.issues.join(', ')),
+      (
+        'Conditions',
+        event.conditions.isEmpty ? 'none' : event.conditions.join(', ')
+      ),
       (
         'Reference',
         diagnostics.isTrueNorth ? 'true north' : 'magnetic north',
