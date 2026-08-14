@@ -1,15 +1,6 @@
 <h1 align="center">compass_max</h1>
 
-<p align="center">A compass that tells you when it is wrong.</p>
-
-<p align="center">Every other Flutter compass gives you a heading and nothing else, so a direction that is 60 degrees off looks exactly like a correct one. This one hands you the heading and, when something is off, a plain list of what to tell the user.</p>
-
-```dart
-CompassMax.events.listen((CompassEvent event) {
-  dial.rotateTo(event.heading);
-  strip.show(event.topIssue);
-});
-```
+<p align="center">Flutter compass at max: heading, magnetic interference, calibration, accuracy and more.</p>
 
 ## Features
 
@@ -82,24 +73,23 @@ Skip it and nothing breaks. You simply never see `movingFast`.
 ```dart
 class CompassEvent {
   final double heading;              // 0 to 360, already true north
-  final List<CompassIssue> issues;   // empty means say nothing
+  final List<CompassIssue> issues;   // empty means nothing to report
   final CompassDiagnostics diagnostics;
 
-  bool get isReliable;               // false when the heading is provably wrong
   CompassIssue? get topIssue;        // the one worth a sentence of UI
 }
 ```
 
 ## The issues
 
-Four of them, sorted most severe first, so showing `issues.first` and nothing else is a complete UI. `isBlocking` is true only when there is proof the heading is wrong, never merely a suspicion.
+Four of them, sorted by how much each one distorts the heading, so showing `issues.first` and nothing else is a complete UI.
 
-| Issue | What to say | Blocking |
-| --- | --- | --- |
-| `magneticInterference` | Something magnetic is nearby, move away from it | yes |
-| `movingFast` | You are travelling faster than walking pace | no |
-| `needsCalibration` | Move your phone in a figure 8 | no |
-| `phoneNotFlat` | Hold your phone flat | no |
+| Issue | What it means |
+| --- | --- |
+| `magneticInterference` | The field here is not the Earth's, so the heading is wrong rather than imprecise |
+| `movingFast` | Travelling faster than walking pace, usually a vehicle |
+| `needsCalibration` | The platform is unsure of its own calibration |
+| `phoneNotFlat` | Tilted far enough that readings degrade |
 
 Issues are debounced. An issue has to hold for 1.5 seconds before it appears and one second before it goes, so you can bind them straight to a widget without a timer of your own.
 
@@ -107,7 +97,7 @@ The list is observations, not verdicts. Every issue that is true is reported, an
 
 One exception. Calibration is never asked for while there is interference, because calibrating inside a polluted field stores a worse estimate than the one it replaces.
 
-## Why the magnet check is the one that blocks
+## Why the magnet check is the strong one
 
 The Earth's magnetic field has a known strength at any given place, between 25 and 65 microtesla depending on how far north you are. Android can tell us the exact figure predicted for the user's coordinates. If the phone measures something far from that, there is metal or a magnet nearby, and no amount of figure 8 waving will fix it.
 
