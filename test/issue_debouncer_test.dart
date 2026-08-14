@@ -117,19 +117,22 @@ void main() {
     );
   });
 
-  test('the vehicle case hides everything behind it', () {
+  test('nothing is ever hidden by another issue', () {
     final IssueDebouncer debouncer = IssueDebouncer();
 
     const Set<CompassIssue> candidates = <CompassIssue>{
       CompassIssue.phoneNotFlat,
-      CompassIssue.compassUnusableHere,
+      CompassIssue.movingFast,
     };
 
     feed(debouncer, candidates, Duration.zero);
 
     expect(
       feed(debouncer, candidates, const Duration(milliseconds: 2000)),
-      <CompassIssue>[CompassIssue.compassUnusableHere],
+      <CompassIssue>[
+        CompassIssue.movingFast,
+        CompassIssue.phoneNotFlat,
+      ],
     );
   });
 

@@ -66,12 +66,6 @@ class IssueDebouncer {
   }
 
   List<CompassIssue> _sorted() {
-    // Nothing the user does helps while they are moving inside a vehicle, so
-    // telling them their phone is also tilted would be noise.
-    if (_committed.contains(CompassIssue.compassUnusableHere)) {
-      return const <CompassIssue>[CompassIssue.compassUnusableHere];
-    }
-
     final List<CompassIssue> issues = _committed.toList()
       ..sort(
         (CompassIssue a, CompassIssue b) {

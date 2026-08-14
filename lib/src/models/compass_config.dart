@@ -43,7 +43,7 @@ class CompassThresholds {
     this.severeDeviationMicroTesla = 25,
     this.mildAbsoluteRange = const (25.0, 65.0),
     this.severeAbsoluteRange = const (20.0, 70.0),
-    this.vehicleSpeedMetersPerSecond = 4.2,
+    this.movingFastSpeedMetersPerSecond = 4.2,
     this.appearAfter = const Duration(milliseconds: 1500),
     this.clearAfter = const Duration(milliseconds: 1000),
     this.calibrationAccuracyDegreesAbove = 25,
@@ -62,8 +62,8 @@ class CompassThresholds {
 
   final (double, double) severeAbsoluteRange;
 
-  /// Roughly 15 km/h. Above this the user is in a vehicle, not walking.
-  final double vehicleSpeedMetersPerSecond;
+  /// Roughly 15 km/h. Above this the user is travelling, not walking.
+  final double movingFastSpeedMetersPerSecond;
 
   /// How long an issue must hold before it is shown. Stops a single spike
   /// from flashing a warning at the user.

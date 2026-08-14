@@ -76,12 +76,11 @@ class CompassMax {
     await _hostApi.setLocation(location?.toRaw());
   }
 
-  /// Feeds the vehicle check.
+  /// Feeds the movement check.
   ///
   /// The plugin deliberately does not ask for location itself, so pass the
   /// speed you already have from your location provider. Null disables the
-  /// check, which only means [CompassIssue.compassUnusableHere] is never
-  /// reported.
+  /// check, which only means [CompassIssue.movingFast] is never reported.
   static void updateSpeed(double? metersPerSecond) {
     _speedMetersPerSecond = metersPerSecond;
   }

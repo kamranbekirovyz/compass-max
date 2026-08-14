@@ -135,11 +135,10 @@ class _IssueStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String message = switch (issue) {
-      CompassIssue.compassUnusableHere =>
-        "You're in a vehicle. The metal around you makes the compass "
-            'unreliable.',
       CompassIssue.magneticInterference =>
         'Something magnetic is nearby. Move away from metal.',
+      CompassIssue.movingFast =>
+        "You're travelling. Vehicles bend the magnetic field.",
       CompassIssue.needsCalibration =>
         'Compass may be off. Move your phone in a figure 8.',
       CompassIssue.phoneNotFlat => 'Hold your phone flat.',

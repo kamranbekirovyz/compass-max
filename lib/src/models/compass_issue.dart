@@ -5,13 +5,14 @@
 /// is worth one sentence of UI, and the list is sorted most severe first, so
 /// showing `issues.first` and nothing else is a complete UI.
 enum CompassIssue {
-  /// The compass is measurably wrong and the user cannot fix it from where
-  /// they are, because they are moving inside a metal box.
-  compassUnusableHere,
-
   /// The magnetic field here does not match what the Earth's field should be,
   /// so the heading is wrong rather than merely imprecise.
   magneticInterference,
+
+  /// The user is travelling faster than walking pace, which usually means a
+  /// vehicle. Whether that matters is the app's call: a navigation app wants
+  /// the heading anyway, a Qibla app does not.
+  movingFast,
 
   /// The platform is unsure of its own calibration. A figure of eight usually
   /// fixes it, but not always, so this never blocks.
@@ -25,8 +26,7 @@ enum CompassIssue {
   /// Only a measurement sets this. A platform reporting that it is unsure of
   /// its own calibration does not, which is why calibration is never blocking.
   bool get isBlocking {
-    return this == CompassIssue.compassUnusableHere ||
-        this == CompassIssue.magneticInterference;
+    return this == CompassIssue.magneticInterference;
   }
 }
 

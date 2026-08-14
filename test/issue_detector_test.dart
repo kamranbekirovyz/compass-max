@@ -83,22 +83,32 @@ void main() {
       );
     });
 
-    test('at vehicle speed reports the unfixable case', () {
-      expect(
-        detect(interference: CompassInterference.severe, speed: 20),
-        contains(CompassIssue.compassUnusableHere),
-      );
-    });
-
-    test('at walking pace is still the fixable case', () {
-      expect(
-        detect(interference: CompassInterference.severe, speed: 1.4),
-        contains(CompassIssue.magneticInterference),
-      );
-    });
-
     test('mild interference is not an issue on its own', () {
       expect(detect(interference: CompassInterference.mild), isEmpty);
+    });
+  });
+
+  group('speed', () {
+    test('is reported on its own, without any interference', () {
+      expect(detect(speed: 20), <CompassIssue>{CompassIssue.movingFast});
+    });
+
+    test('is not reported at walking pace', () {
+      expect(detect(speed: 1.4), isEmpty);
+    });
+
+    test('is reported alongside interference', () {
+      expect(
+        detect(interference: CompassInterference.severe, speed: 20),
+        <CompassIssue>{
+          CompassIssue.magneticInterference,
+          CompassIssue.movingFast,
+        },
+      );
+    });
+
+    test('is not reported when no speed is fed', () {
+      expect(detect(), isEmpty);
     });
   });
 
@@ -124,7 +134,7 @@ void main() {
 
   test('blocking is only ever earned by a measurement', () {
     expect(CompassIssue.magneticInterference.isBlocking, isTrue);
-    expect(CompassIssue.compassUnusableHere.isBlocking, isTrue);
+    expect(CompassIssue.movingFast.isBlocking, isFalse);
     expect(CompassIssue.needsCalibration.isBlocking, isFalse);
     expect(CompassIssue.phoneNotFlat.isBlocking, isFalse);
   });

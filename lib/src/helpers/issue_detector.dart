@@ -23,15 +23,13 @@ class IssueDetector {
       issues.add(CompassIssue.phoneNotFlat);
     }
 
-    if (interference == CompassInterference.severe) {
-      final bool isMoving = speedMetersPerSecond != null &&
-          speedMetersPerSecond >= thresholds.vehicleSpeedMetersPerSecond;
+    if (speedMetersPerSecond != null &&
+        speedMetersPerSecond >= thresholds.movingFastSpeedMetersPerSecond) {
+      issues.add(CompassIssue.movingFast);
+    }
 
-      issues.add(
-        isMoving
-            ? CompassIssue.compassUnusableHere
-            : CompassIssue.magneticInterference,
-      );
+    if (interference == CompassInterference.severe) {
+      issues.add(CompassIssue.magneticInterference);
 
       // Calibrating inside a polluted field makes the stored estimate worse,
       // so the user is never asked to do it until they have moved away.

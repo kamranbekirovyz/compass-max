@@ -81,7 +81,7 @@ void main() {
     expect(late.isReliable, isFalse);
   });
 
-  test('the same interference in a moving car reports the vehicle case', () {
+  test('speed is reported next to the interference, not instead of it', () {
     final CompassPipeline pipeline = CompassPipeline();
 
     pipeline.process(reading(fieldStrength: 140), speedMetersPerSecond: 25);
@@ -91,7 +91,24 @@ void main() {
       speedMetersPerSecond: 25,
     );
 
-    expect(event.issues, <CompassIssue>[CompassIssue.compassUnusableHere]);
+    expect(event.issues, <CompassIssue>[
+      CompassIssue.magneticInterference,
+      CompassIssue.movingFast,
+    ]);
+  });
+
+  test('speed alone is reported with a clean field', () {
+    final CompassPipeline pipeline = CompassPipeline();
+
+    pipeline.process(reading(), speedMetersPerSecond: 25);
+
+    final CompassEvent event = pipeline.process(
+      reading(at: const Duration(milliseconds: 2000)),
+      speedMetersPerSecond: 25,
+    );
+
+    expect(event.issues, <CompassIssue>[CompassIssue.movingFast]);
+    expect(event.isReliable, isTrue);
   });
 
   test('calibration is never asked for while the field is polluted', () {
@@ -194,7 +211,7 @@ void main() {
     expect(event.topIssue, CompassIssue.magneticInterference);
   });
 
-  test('nothing is queued behind the vehicle case', () {
+  test('every true issue is reported, whatever else is true', () {
     final CompassPipeline pipeline = CompassPipeline();
 
     pipeline.process(
@@ -211,7 +228,11 @@ void main() {
       speedMetersPerSecond: 25,
     );
 
-    expect(event.issues, <CompassIssue>[CompassIssue.compassUnusableHere]);
+    expect(event.issues, <CompassIssue>[
+      CompassIssue.magneticInterference,
+      CompassIssue.movingFast,
+      CompassIssue.phoneNotFlat,
+    ]);
   });
 
   test('reset clears both the filter and the issues', () {
