@@ -125,6 +125,12 @@ class _CompassPageState extends State<CompassPage> {
   }
 }
 
+/// Which issues this app treats as reason to distrust the needle. The plugin
+/// only reports what it noticed; deciding is the app's job.
+bool _dims(CompassIssue issue) {
+  return issue == CompassIssue.magneticInterference;
+}
+
 class _IssueStrip extends StatelessWidget {
   const _IssueStrip({
     required this.issue,
@@ -144,7 +150,7 @@ class _IssueStrip extends StatelessWidget {
       CompassIssue.phoneNotFlat => 'Hold your phone flat.',
     };
 
-    final Color color = issue.isBlocking ? Colors.red : Colors.amber;
+    final Color color = _dims(issue) ? Colors.red : Colors.amber;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -169,7 +175,7 @@ class _Dial extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color color = switch (event.topIssue) {
       null => Colors.green,
-      final CompassIssue issue when issue.isBlocking => Colors.red,
+      final CompassIssue issue when _dims(issue) => Colors.red,
       _ => Colors.amber,
     };
 
@@ -184,7 +190,7 @@ class _Dial extends StatelessWidget {
         child: Transform.rotate(
           angle: -event.heading * pi / 180,
           child: Opacity(
-            opacity: event.isReliable ? 1 : 0.3,
+            opacity: event.issues.any(_dims) ? 0.3 : 1,
             child: const Icon(Icons.navigation, size: 96),
           ),
         ),

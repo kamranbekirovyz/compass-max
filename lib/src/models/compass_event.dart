@@ -4,7 +4,7 @@ import 'compass_issue.dart';
 /// One compass reading.
 ///
 /// Three fields: a number you rotate a widget by, a list you translate, and a
-/// bag you never open unless something is wrong.
+/// bag you never open unless you want the numbers behind the list.
 ///
 /// [heading] is never null. When declination is unknown it falls back to the
 /// magnetic heading rather than going missing, so callers never have to guard
@@ -22,19 +22,11 @@ class CompassEvent {
   /// bearing calculated from coordinates.
   final double heading;
 
-  /// What to tell the user, most severe first. Empty means say nothing.
+  /// What the compass noticed, most distorting first. Empty means there is
+  /// nothing to report.
   final List<CompassIssue> issues;
 
   final CompassDiagnostics diagnostics;
-
-  /// False when there is positive evidence the heading is wrong.
-  bool get isReliable {
-    return !issues.any(
-      (CompassIssue issue) {
-        return issue.isBlocking;
-      },
-    );
-  }
 
   /// The one issue worth a sentence of UI, or null when there is nothing to
   /// say.

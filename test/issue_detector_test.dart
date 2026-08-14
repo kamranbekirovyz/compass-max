@@ -131,11 +131,4 @@ void main() {
       );
     });
   });
-
-  test('blocking is only ever earned by a measurement', () {
-    expect(CompassIssue.magneticInterference.isBlocking, isTrue);
-    expect(CompassIssue.movingFast.isBlocking, isFalse);
-    expect(CompassIssue.needsCalibration.isBlocking, isFalse);
-    expect(CompassIssue.phoneNotFlat.isBlocking, isFalse);
-  });
 }

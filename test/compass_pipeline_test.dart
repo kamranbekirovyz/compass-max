@@ -57,11 +57,10 @@ void main() {
 
     expect(event.issues, isEmpty);
     expect(event.topIssue, isNull);
-    expect(event.isReliable, isTrue);
     expect(event.diagnostics.confidence, greaterThan(90));
   });
 
-  test('a magnet nearby blocks, but only after the delay', () {
+  test('a magnet nearby is reported, but only after the delay', () {
     final CompassPipeline pipeline = CompassPipeline();
 
     pipeline.process(reading(fieldStrength: 140));
@@ -78,7 +77,6 @@ void main() {
     );
 
     expect(late.issues, contains(CompassIssue.magneticInterference));
-    expect(late.isReliable, isFalse);
   });
 
   test('speed is reported next to the interference, not instead of it', () {
@@ -108,7 +106,6 @@ void main() {
     );
 
     expect(event.issues, <CompassIssue>[CompassIssue.movingFast]);
-    expect(event.isReliable, isTrue);
   });
 
   test('calibration is never asked for while the field is polluted', () {
@@ -138,7 +135,7 @@ void main() {
     expect(event.issues, isNot(contains(CompassIssue.needsCalibration)));
   });
 
-  test('an uncalibrated sensor asks for calibration without blocking', () {
+  test('an uncalibrated sensor asks for calibration', () {
     final CompassPipeline pipeline = CompassPipeline();
 
     pipeline.process(
@@ -154,7 +151,6 @@ void main() {
     );
 
     expect(event.issues, contains(CompassIssue.needsCalibration));
-    expect(event.isReliable, isTrue);
   });
 
   test('medium accuracy counts as calibrated', () {
@@ -191,7 +187,7 @@ void main() {
     expect(Angles.distance(event.heading, 355), lessThan(10));
   });
 
-  test('a tilted phone is asked to lie flat, sorted below a red issue', () {
+  test('a tilted phone is asked to lie flat, sorted below interference', () {
     final CompassPipeline pipeline = CompassPipeline();
 
     pipeline.process(reading(pitch: 70, fieldStrength: 140));

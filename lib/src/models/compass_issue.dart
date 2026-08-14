@@ -1,9 +1,9 @@
-/// Everything the compass has to say about itself, in the form of things the
-/// user could act on.
+/// Everything the compass has noticed about the conditions it is reading in.
 ///
-/// An empty issue list means there is nothing to tell them. Anything present
-/// is worth one sentence of UI, and the list is sorted most severe first, so
-/// showing `issues.first` and nothing else is a complete UI.
+/// An empty list means there is nothing to report. What each entry means for
+/// your UI is your call: a navigation app keeps drawing the heading inside a
+/// car, a Qibla app dims it. The list is sorted by how much each one distorts
+/// the heading, so `issues.first` is the one worth a sentence.
 enum CompassIssue {
   /// The magnetic field here does not match what the Earth's field should be,
   /// so the heading is wrong rather than merely imprecise.
@@ -15,19 +15,11 @@ enum CompassIssue {
   movingFast,
 
   /// The platform is unsure of its own calibration. A figure of eight usually
-  /// fixes it, but not always, so this never blocks.
+  /// fixes it, but not always.
   needsCalibration,
 
   /// The device is tilted far enough that readings degrade.
-  phoneNotFlat;
-
-  /// True when there is positive evidence the heading is wrong.
-  ///
-  /// Only a measurement sets this. A platform reporting that it is unsure of
-  /// its own calibration does not, which is why calibration is never blocking.
-  bool get isBlocking {
-    return this == CompassIssue.magneticInterference;
-  }
+  phoneNotFlat,
 }
 
 /// The raw field verdict. Lives in diagnostics; the UI reads [CompassIssue].
